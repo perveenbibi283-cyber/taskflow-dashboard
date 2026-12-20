@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { addDays, format, startOfDay, subDays } from "date-fns";
-import { CheckCircle2, CircleDashed, ClipboardList, ListTodo, Plus } from "lucide-react";
+import { CheckCircle2, ChevronDown, CircleDashed, ClipboardList, ListTodo, LogOut, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { DailyScore, type ScoreDay } from "@/components/taskflow/DailyScore";
@@ -9,9 +9,19 @@ import { ProgressRing } from "@/components/taskflow/ProgressRing";
 import { StatCard } from "@/components/taskflow/StatCard";
 import { TaskCard } from "@/components/taskflow/TaskCard";
 import { TaskDialog } from "@/components/taskflow/TaskDialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTasks } from "@/hooks/use-tasks";
+import { useAuth } from "@/lib/auth-context";
 import {
   dailyScore,
   FILTERS,
@@ -59,7 +69,19 @@ const EMPTY_TEXT: Record<TaskFilter, { title: string; body: string }> = {
   completed: { title: "No completed tasks", body: "Tasks you finish will show up here." },
 };
 
+function getInitials(name: string, email: string): string {
+  const source = name.trim() || email.split("@")[0] || "U";
+  const parts = source.split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0];
+  const second = parts[1]?.[0];
+  if (first && second) {
+    return `${first}${second}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
 function Index() {
+  const { user, loading: authLoading, signOut } = useAuth();
   const { tasks, loaded, addTask, updateTask, toggleTask, deleteTask, restoreTask } = useTasks();
   const filter = Route.useSearch().filter ?? "all";
   const navigate = Route.useNavigate();
@@ -67,10 +89,17 @@ function Index() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
   const [today, setToday] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     setToday(format(new Date(), "EEEE, MMMM d"));
   }, []);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      void navigate({ to: "/login", replace: true });
+    }
+  }, [authLoading, user, navigate]);
 
   const stats = useMemo(() => getStats(tasks), [tasks]);
   const visible = useMemo(() => sortTasks(filterTasks(tasks, filter)), [tasks, filter]);
@@ -127,19 +156,97 @@ function Index() {
     void navigate({ to: ".", search: next === "all" ? {} : { filter: next }, replace: true });
   }
 
+  async function handleSignOut() {
+    setSigningOut(true);
+    const { error } = await signOut();
+    setSigningOut(false);
+    if (error) {
+      toast.error("Couldn't sign out", { description: error.message });
+      return;
+    }
+    toast.success("Signed out");
+    void navigate({ to: "/login", replace: true });
+  }
+
+  if (authLoading || !user) {
+    return (
+      <div className="relative min-h-screen bg-background">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-aurora" />
+        <header className="sticky top-0 z-30 border-b border-border/60 bg-background/70 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6">
+            <Logo />
+            <Skeleton className="h-10 w-28 rounded-xl" />
+          </div>
+        </header>
+        <main className="relative mx-auto max-w-5xl px-4 pt-6 pb-24 sm:px-6 sm:pt-10">
+          <Skeleton className="h-48 rounded-3xl sm:h-56" />
+          <div className="mt-4 grid grid-cols-3 gap-3 sm:mt-5 sm:gap-4">
+            <Skeleton className="h-24 rounded-3xl" />
+            <Skeleton className="h-24 rounded-3xl" />
+            <Skeleton className="h-24 rounded-3xl" />
+          </div>
+          <Skeleton className="mt-4 h-56 rounded-3xl" />
+        </main>
+      </div>
+    );
+  }
+
+  const rawFullName = user.user_metadata?.["full_name"];
+  const fullName = typeof rawFullName === "string" && rawFullName.trim() ? rawFullName.trim() : "";
+  const email = user.email ?? "";
+  const displayName = fullName || email.split("@")[0] || "Account";
+  const initials = getInitials(fullName, email);
+
   return (
     <div className="relative min-h-screen bg-background">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-aurora" />
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:h-18 sm:px-6">
           <Logo />
-          <Button
-            onClick={openAdd}
-            className="h-10 rounded-xl bg-linear-to-b from-primary-glow to-primary px-4 shadow-glow transition-all hover:brightness-110"
-          >
-            <Plus className="size-4" />
-            Add Task
-          </Button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="h-10 gap-2 rounded-xl border border-border/70 bg-card/80 px-2.5 shadow-soft hover:bg-accent sm:px-3"
+                  aria-label="Account menu"
+                >
+                  <Avatar className="size-7">
+                    <AvatarFallback className="bg-linear-to-b from-primary-glow to-primary text-xs font-semibold text-primary-foreground">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="hidden max-w-36 truncate text-sm font-medium text-foreground sm:inline">
+                    {displayName}
+                  </span>
+                  <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 rounded-2xl border-border/70 p-1.5 shadow-lift">
+                <DropdownMenuLabel className="px-2.5 py-2">
+                  <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+                  {email && <p className="truncate text-xs font-normal text-muted-foreground">{email}</p>}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => void handleSignOut()}
+                  disabled={signingOut}
+                  className="cursor-pointer rounded-xl px-2.5 py-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+                >
+                  <LogOut className="size-4" />
+                  <span>{signingOut ? "Signing out..." : "Sign out"}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Button
+              onClick={openAdd}
+              className="h-10 rounded-xl bg-linear-to-b from-primary-glow to-primary px-4 shadow-glow transition-all hover:brightness-110"
+            >
+              <Plus className="size-4" />
+              Add Task
+            </Button>
+          </div>
         </div>
       </header>
 
