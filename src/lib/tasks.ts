@@ -10,6 +10,8 @@ export interface Task {
   dueDate: string;
   completed: boolean;
   createdAt: number;
+  /** When the task was last marked completed; absent on pending tasks and on tasks saved before scores existed. */
+  completedAt?: number;
 }
 
 export type TaskInput = Pick<Task, "title" | "description" | "priority" | "dueDate">;
@@ -55,4 +57,34 @@ export function getStats(tasks: readonly Task[]): TaskStats {
     pending: total - completed,
     rate: total === 0 ? 0 : Math.round((completed / total) * 100),
   };
+}
+
+/** Flips a task between pending and completed, recording when it was completed. */
+export function toggleCompleted(task: Task, now: number): Task {
+  const { completedAt: _dropped, ...rest } = task;
+  return task.completed ? { ...rest, completed: false } : { ...rest, completed: true, completedAt: now };
+}
+
+export interface DayScore {
+  /** 0-100: whole-number percentage of the day's tasks that were completed that day. */
+  score: number;
+  done: number;
+  total: number;
+}
+
+/**
+ * Daily Productivity Score for the day [dayStart, dayEnd).
+ * The day's tasks are those completed during it plus those that existed and were still open when it ended.
+ */
+export function dailyScore(tasks: readonly Task[], dayStart: number, dayEnd: number): DayScore {
+  let done = 0;
+  let open = 0;
+  for (const t of tasks) {
+    if (t.createdAt >= dayEnd) continue;
+    const completedAt = t.completed ? (t.completedAt ?? t.createdAt) : null;
+    if (completedAt === null || completedAt >= dayEnd) open += 1;
+    else if (completedAt >= dayStart) done += 1;
+  }
+  const total = done + open;
+  return { score: total === 0 ? 0 : Math.round((done / total) * 100), done, total };
 }

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { format } from "date-fns";
+import { addDays, format, startOfDay, subDays } from "date-fns";
 import { CheckCircle2, CircleDashed, ClipboardList, ListTodo, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { DailyScore, type ScoreDay } from "@/components/taskflow/DailyScore";
 import { Logo } from "@/components/taskflow/Logo";
 import { ProgressRing } from "@/components/taskflow/ProgressRing";
 import { StatCard } from "@/components/taskflow/StatCard";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTasks } from "@/hooks/use-tasks";
 import {
+  dailyScore,
   FILTERS,
   filterTasks,
   getStats,
@@ -72,6 +74,20 @@ function Index() {
 
   const stats = useMemo(() => getStats(tasks), [tasks]);
   const visible = useMemo(() => sortTasks(filterTasks(tasks, filter)), [tasks, filter]);
+  // Dates depend on the visitor's clock, so the score is worked out only after tasks load in the browser.
+  const scoreDays = useMemo<ScoreDay[]>(() => {
+    if (!loaded) return [];
+    const todayStart = startOfDay(new Date());
+    return [6, 5, 4, 3, 2, 1, 0].map((ago) => {
+      const start = subDays(todayStart, ago);
+      return {
+        ...dailyScore(tasks, start.getTime(), addDays(start, 1).getTime()),
+        label: format(start, "EEE"),
+        fullLabel: format(start, "EEEE, MMMM d"),
+        isToday: ago === 0,
+      };
+    });
+  }, [tasks, loaded]);
   const counts: Record<TaskFilter, number> = {
     all: stats.total,
     pending: stats.pending,
@@ -158,6 +174,8 @@ function Index() {
           <StatCard label="Pending" value={String(stats.pending)} icon={CircleDashed} tone="pending" />
           <StatCard label="Completed" value={String(stats.completed)} icon={CheckCircle2} tone="done" />
         </section>
+
+        {loaded ? <DailyScore days={scoreDays} /> : <Skeleton className="mt-3 h-56 rounded-3xl sm:mt-4" />}
 
         <section className="mt-10 sm:mt-12">
           <div className="flex flex-wrap items-center justify-between gap-3">

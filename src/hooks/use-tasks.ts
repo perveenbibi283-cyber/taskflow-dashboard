@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Task, TaskInput } from "@/lib/tasks";
+import { toggleCompleted, type Task, type TaskInput } from "@/lib/tasks";
 
 const STORAGE_KEY = "taskflow.tasks.v1";
 
@@ -14,6 +14,7 @@ function starterTasks(): Task[] {
       dueDate: "",
       completed: true,
       createdAt: now - 3,
+      completedAt: now,
     },
     {
       id: crypto.randomUUID(),
@@ -77,7 +78,7 @@ export function useTasks() {
   }, []);
 
   const toggleTask = useCallback((id: string) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
+    setTasks((prev) => prev.map((t) => (t.id === id ? toggleCompleted(t, Date.now()) : t)));
   }, []);
 
   const deleteTask = useCallback((id: string) => {
