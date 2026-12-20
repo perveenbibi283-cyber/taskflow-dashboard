@@ -1,0 +1,34 @@
+import type { Priority } from "@/lib/tasks";
+import { cn } from "@/lib/utils";
+
+export const PRIORITY_LABEL: Record<Priority, string> = {
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+};
+
+const STYLES: Record<Priority, string> = {
+  high: "bg-priority-high/10 text-priority-high",
+  medium: "bg-priority-medium/12 text-priority-medium",
+  low: "bg-priority-low/10 text-priority-low",
+};
+
+const DOT: Record<Priority, string> = {
+  high: "bg-priority-high",
+  medium: "bg-priority-medium",
+  low: "bg-priority-low",
+};
+
+export function PriorityBadge({ priority }: { priority: Priority }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+        STYLES[priority],
+      )}
+    >
+      <span className={cn("size-1.5 rounded-full", DOT[priority])} />
+      {PRIORITY_LABEL[priority]}
+    </span>
+  );
+}

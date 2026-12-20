@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Task rules (filtering, statistics, sorting) are pure functions in `src/lib/tasks.ts`, tested in `src/test/`; components never reimplement them. Why: one tested source of truth.
+- Tasks persist in the browser through `src/hooks/use-tasks.ts` only, read after hydration. Why: the owner chose device-only storage with no sign-in, and SSR cannot read browser storage.
