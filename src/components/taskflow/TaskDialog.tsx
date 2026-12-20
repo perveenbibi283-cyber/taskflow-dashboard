@@ -34,9 +34,9 @@ const PRIORITIES: Priority[] = ["high", "medium", "low"];
 export function TaskDialog({ open, onOpenChange, task, onSubmit }: TaskDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-3xl border-border/70 p-6 shadow-lift sm:max-w-md sm:p-7">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl">{task ? "Edit task" : "Add task"}</DialogTitle>
+          <DialogTitle className="font-display text-2xl font-bold tracking-tight">{task ? "Edit task" : "Add task"}</DialogTitle>
           <DialogDescription>
             {task ? "Update the details of this task." : "What do you need to get done?"}
           </DialogDescription>
@@ -149,7 +149,7 @@ function TaskForm({
         <Button type="button" variant="ghost" className="h-11 rounded-xl" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" className="h-11 rounded-xl px-5 shadow-soft">
+        <Button type="submit" className="h-11 rounded-xl bg-linear-to-b from-primary-glow to-primary px-5 shadow-glow transition-all hover:brightness-110">
           {task ? "Save changes" : "Add task"}
         </Button>
       </DialogFooter>

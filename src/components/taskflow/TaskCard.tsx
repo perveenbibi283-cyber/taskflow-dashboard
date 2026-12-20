@@ -6,6 +6,12 @@ import type { Task } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
 import { PriorityBadge } from "./PriorityBadge";
 
+const ACCENT: Record<Task["priority"], string> = {
+  high: "bg-priority-high",
+  medium: "bg-priority-medium",
+  low: "bg-priority-low",
+};
+
 interface TaskCardProps {
   task: Task;
   onToggle: (id: string) => void;
@@ -20,30 +26,37 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }: TaskCardProps) {
   return (
     <li
       className={cn(
-        "group grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-5",
-        task.completed && "bg-muted/50",
+        "group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 overflow-hidden rounded-3xl border border-border/70 bg-card p-5 pl-6 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lift sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-6 sm:pl-7",
+        task.completed && "bg-muted/60 shadow-none hover:shadow-soft",
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-y-5 left-0 w-1 rounded-r-full",
+          task.completed ? "bg-border" : ACCENT[task.priority],
+        )}
+      />
       <Checkbox
         checked={task.completed}
         onCheckedChange={() => onToggle(task.id)}
         aria-label={task.completed ? `Mark "${task.title}" as pending` : `Mark "${task.title}" as completed`}
-        className="mt-0.5 size-5.5 rounded-full border-2 border-input data-[state=checked]:border-primary"
+        className="mt-0.5 size-6 rounded-full border-2 border-input transition-colors hover:border-primary data-[state=checked]:border-primary"
       />
 
       <div className="min-w-0">
         <h3
           className={cn(
-            "text-[15px] leading-snug font-semibold break-words text-foreground",
+            "font-display text-base leading-snug font-semibold tracking-tight break-words text-foreground",
             task.completed && "text-muted-foreground line-through",
           )}
         >
           {task.title}
         </h3>
         {task.description && (
-          <p className="mt-1 text-sm break-words text-muted-foreground">{task.description}</p>
+          <p className="mt-1.5 text-sm leading-relaxed break-words text-muted-foreground">{task.description}</p>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <PriorityBadge priority={task.priority} />
           {due && (
             <span

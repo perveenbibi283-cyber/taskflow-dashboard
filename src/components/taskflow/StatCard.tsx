@@ -1,5 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface StatCardProps {
@@ -7,28 +6,31 @@ interface StatCardProps {
   value: string;
   icon: LucideIcon;
   tone: "primary" | "pending" | "done";
-  children?: ReactNode;
 }
 
 const TONES: Record<StatCardProps["tone"], string> = {
-  primary: "bg-accent text-accent-foreground",
-  pending: "bg-priority-medium/12 text-priority-medium",
-  done: "bg-priority-low/10 text-priority-low",
+  primary: "bg-accent text-accent-foreground ring-primary/15",
+  pending: "bg-priority-medium/10 text-priority-medium ring-priority-medium/20",
+  done: "bg-priority-low/8 text-priority-low ring-priority-low/20",
 };
 
-export function StatCard({ label, value, icon: Icon, tone, children }: StatCardProps) {
+export function StatCard({ label, value, icon: Icon, tone }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-      <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-sm font-medium text-muted-foreground">{label}</p>
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", TONES[tone])}>
-          <Icon className="size-4.5" aria-hidden="true" />
-        </span>
+    <div className="flex min-w-0 flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift sm:flex-row sm:items-center sm:gap-4 sm:p-6">
+      <span
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset sm:size-12",
+          TONES[tone],
+        )}
+      >
+        <Icon className="size-5 sm:size-5.5" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <p className="font-display text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums sm:text-4xl">
+          {value}
+        </p>
+        <p className="mt-1.5 truncate text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
       </div>
-      <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground tabular-nums">
-        {value}
-      </p>
-      {children}
     </div>
   );
 }

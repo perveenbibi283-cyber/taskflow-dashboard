@@ -36,6 +36,9 @@
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft: var(--elevation-soft);
   --shadow-lift: var(--elevation-lift);
+  --shadow-glow: var(--elevation-glow);
+  --color-primary-glow: var(--primary-glow);
+  --color-hero-foreground: var(--hero-foreground);
   --color-priority-high: var(--priority-high);
   --color-priority-medium: var(--priority-medium);
   --color-priority-low: var(--priority-low);
@@ -118,8 +121,15 @@
   --priority-high: oklch(0.586 0.253 17.585);
   --priority-medium: oklch(0.6 0.16 58);
   --priority-low: oklch(0.55 0.14 163.225);
-  --elevation-soft: 0 1px 2px oklch(0.21 0.034 264.665 / 0.04), 0 4px 16px -6px oklch(0.585 0.233 277.117 / 0.1);
-  --elevation-lift: 0 2px 4px oklch(0.21 0.034 264.665 / 0.05), 0 14px 30px -12px oklch(0.585 0.233 277.117 / 0.22);
+  --primary-glow: oklch(0.66 0.2 290);
+  --hero-foreground: oklch(1 0 0);
+  --gradient-hero: linear-gradient(125deg, oklch(0.36 0.17 275) 0%, oklch(0.52 0.235 277) 48%, oklch(0.64 0.21 298) 100%);
+  --gradient-aurora:
+    radial-gradient(55% 90% at 18% 0%, oklch(0.585 0.233 277.117 / 0.13), transparent 70%),
+    radial-gradient(45% 80% at 85% 0%, oklch(0.66 0.2 300 / 0.1), transparent 70%);
+  --elevation-soft: 0 1px 1px oklch(0.21 0.034 264.665 / 0.03), 0 2px 6px -2px oklch(0.21 0.034 264.665 / 0.05), 0 12px 28px -14px oklch(0.585 0.233 277.117 / 0.16);
+  --elevation-lift: 0 2px 4px oklch(0.21 0.034 264.665 / 0.04), 0 22px 44px -18px oklch(0.585 0.233 277.117 / 0.32);
+  --elevation-glow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 1px 2px oklch(0.36 0.17 275 / 0.3), 0 10px 22px -8px oklch(0.585 0.233 277.117 / 0.55);
 }
 
 .dark {
@@ -161,6 +171,14 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+
+@utility bg-aurora {
+  background-image: var(--gradient-aurora);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -171,5 +189,7 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+    letter-spacing: -0.006em;
   }
 }

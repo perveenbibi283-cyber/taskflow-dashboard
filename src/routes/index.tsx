@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { CheckCircle2, CircleDashed, ClipboardList, ListTodo, Plus, TrendingUp } from "lucide-react";
+import { CheckCircle2, CircleDashed, ClipboardList, ListTodo, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/taskflow/Logo";
+import { ProgressRing } from "@/components/taskflow/ProgressRing";
 import { StatCard } from "@/components/taskflow/StatCard";
 import { TaskCard } from "@/components/taskflow/TaskCard";
 import { TaskDialog } from "@/components/taskflow/TaskDialog";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTasks } from "@/hooks/use-tasks";
 import {
@@ -112,46 +112,60 @@ function Index() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+    <div className="relative min-h-screen bg-background">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-aurora" />
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/70 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6">
           <Logo />
-          <Button onClick={openAdd} className="h-10 rounded-xl px-4 shadow-soft">
+          <Button
+            onClick={openAdd}
+            className="h-10 rounded-xl bg-linear-to-b from-primary-glow to-primary px-4 shadow-glow transition-all hover:brightness-110"
+          >
             <Plus className="size-4" />
             Add Task
           </Button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
-        <section>
-          <p className="min-h-5 text-sm font-medium text-primary">{today}</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Your tasks
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            {loaded && stats.pending > 0
-              ? `You have ${stats.pending} ${stats.pending === 1 ? "task" : "tasks"} left to do.`
-              : "Plan your day and keep track of what's done."}
-          </p>
+      <main className="relative mx-auto max-w-5xl px-4 pt-6 pb-24 sm:px-6 sm:pt-10">
+        <section className="relative overflow-hidden rounded-3xl bg-hero p-6 text-hero-foreground shadow-lift sm:p-10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-hero-foreground/15 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-primary-glow/40 blur-3xl"
+          />
+          <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-5 sm:gap-10">
+            <div className="min-w-0">
+              <p className="min-h-4 text-xs font-semibold tracking-[0.14em] text-hero-foreground/70 uppercase">
+                {today}
+              </p>
+              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">Your tasks</h1>
+              <p className="mt-3 max-w-md text-sm text-hero-foreground/80 sm:text-base">
+                {loaded && stats.pending > 0
+                  ? `You have ${stats.pending} ${stats.pending === 1 ? "task" : "tasks"} left to do.`
+                  : "Plan your day and keep track of what's done."}
+              </p>
+            </div>
+            <ProgressRing value={stats.rate} />
+          </div>
         </section>
 
-        <section aria-label="Task statistics" className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard label="Total tasks" value={String(stats.total)} icon={ListTodo} tone="primary" />
+        <section aria-label="Task statistics" className="mt-4 grid grid-cols-3 gap-3 sm:mt-5 sm:gap-4">
+          <StatCard label="Total" value={String(stats.total)} icon={ListTodo} tone="primary" />
           <StatCard label="Pending" value={String(stats.pending)} icon={CircleDashed} tone="pending" />
           <StatCard label="Completed" value={String(stats.completed)} icon={CheckCircle2} tone="done" />
-          <StatCard label="Progress" value={`${stats.rate}%`} icon={TrendingUp} tone="primary">
-            <Progress value={stats.rate} aria-label="Tasks completed" className="mt-3 h-1.5" />
-          </StatCard>
         </section>
 
-        <section className="mt-10">
+        <section className="mt-10 sm:mt-12">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-xl font-bold tracking-tight text-foreground">Task list</h2>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Task list</h2>
             <div
               role="group"
               aria-label="Filter tasks"
-              className="inline-flex rounded-xl border border-border bg-muted p-1"
+              className="inline-flex rounded-full border border-border/70 bg-card p-1 shadow-soft"
             >
               {FILTERS.map((f) => (
                 <button
@@ -160,15 +174,15 @@ function Index() {
                   aria-pressed={filter === f}
                   onClick={() => setFilter(f)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                    filter === f ? "bg-card text-foreground shadow-soft" : "hover:text-foreground",
+                    "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-all outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                    filter === f ? "bg-foreground text-background shadow-soft" : "hover:text-foreground",
                   )}
                 >
                   {FILTER_LABEL[f]}
                   <span
                     className={cn(
                       "rounded-full px-1.5 text-xs tabular-nums",
-                      filter === f ? "bg-accent text-accent-foreground" : "bg-background/70",
+                      filter === f ? "bg-background/20 text-background" : "bg-muted",
                     )}
                   >
                     {counts[f]}
@@ -181,12 +195,12 @@ function Index() {
           {!loaded ? (
             <div className="mt-5 grid gap-3">
               {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-24 rounded-2xl" />
+                <Skeleton key={i} className="h-28 rounded-3xl" />
               ))}
             </div>
           ) : visible.length === 0 ? (
-            <div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+            <div className="mt-5 flex flex-col items-center rounded-3xl border border-dashed border-border bg-card/70 px-6 py-16 text-center">
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-linear-to-b from-primary-glow to-primary text-primary-foreground shadow-glow">
                 <ClipboardList className="size-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-display text-lg font-semibold text-foreground">
@@ -194,7 +208,10 @@ function Index() {
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">{EMPTY_TEXT[filter].body}</p>
               {filter !== "completed" && (
-                <Button onClick={openAdd} className="mt-5 h-10 rounded-xl px-4">
+                <Button
+                  onClick={openAdd}
+                  className="mt-6 h-10 rounded-xl bg-linear-to-b from-primary-glow to-primary px-4 shadow-glow transition-all hover:brightness-110"
+                >
                   <Plus className="size-4" />
                   Add Task
                 </Button>
